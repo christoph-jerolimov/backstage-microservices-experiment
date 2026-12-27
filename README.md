@@ -15,14 +15,14 @@ for app in full-backstage-app catalog scaffolder search notifications; do
 done
 ```
 
-Then build the images and start everything with
-[podman-compose](https://github.com/containers/podman-compose):
+Then start everything. This also builds the images if they don't exist yet:
 
 ```sh
-podman-compose up --build --detach
+podman compose up -d
 ```
 
-After changing an app, run its `yarn build:backend` and the command above again.
+After changing an app, run its `yarn build:backend` and then
+`podman compose up -d --build` to rebuild the images.
 
 | Service            | URL                     | Database prefix         |
 | ------------------ | ----------------------- | ----------------------- |
@@ -45,7 +45,7 @@ GitHub integration.
 Stop everything:
 
 ```sh
-podman-compose down
+podman compose down
 ```
 
 The databases are stored in `data/postgres` and survive a restart. To start from
