@@ -1,0 +1,34 @@
+{
+  "template": {
+    "apiVersion": "scaffolder.backstage.io/v1beta3",
+    "kind": "Template",
+    "metadata": {
+      "name": "compose-test"
+    },
+    "spec": {
+      "type": "service",
+      "parameters": [],
+      "steps": [
+        {
+          "id": "fetch",
+          "name": "Fetch entity",
+          "action": "catalog:fetch",
+          "input": {
+            "entityRef": "component:default/example-website"
+          }
+        }
+      ],
+      "output": {
+        "text": [
+          {
+            "title": "Type",
+            "content": "${{ steps.fetch.output.entity.spec.type }}"
+          }
+        ]
+      }
+    }
+  },
+  "values": {},
+  "secrets": {},
+  "directoryContents": []
+}
