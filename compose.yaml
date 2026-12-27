@@ -18,6 +18,11 @@ x-backstage: &backstage
   depends_on:
     postgres:
       condition: service_healthy
+    plugin-keys:
+      condition: service_completed_successfully
+  volumes:
+    # `z` relabels the folder on hosts with SELinux, others ignore it.
+    - ./data/keys:/keys:ro,z
   healthcheck:
     test:
       - CMD
@@ -29,7 +34,7 @@ x-backstage: &backstage
     retries: 12
     start_period: 30s
 
-# Every Backstage plugin creates its own database. The per-app
+# Every plugin that stores data creates its own database. The per-app
 # `backend.database.prefix` keeps the databases of the apps apart, for example
 # `catalog_plugin_auth` and `search_plugin_auth`.
 services:
@@ -122,6 +127,26 @@ services:
       APP_CONFIG_app_baseUrl: http://localhost:7011
       APP_CONFIG_backend_baseUrl: http://localhost:7011
       APP_CONFIG_backend_database_prefix: notifications_plugin_
+
+  # Creates the key pair that all apps use to sign and verify service tokens
+  plugin-keys:
+    image: docker.io/library/node:24-trixie-slim
+    volumes:
+      - ./data/keys:/keys:z
+    command:
+      - node
+      - -e
+      - |
+        const fs = require('node:fs');
+        if (!fs.existsSync('/keys/public.pem')) {
+          const { privateKey, publicKey } = require('node:crypto').generateKeyPairSync('ec', {
+            namedCurve: 'P-256',
+            privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+            publicKeyEncoding: { type: 'spki', format: 'pem' },
+          });
+          fs.writeFileSync('/keys/private.pem', privateKey);
+          fs.writeFileSync('/keys/public.pem', publicKey);
+        }
 
   postgres:
     image: docker.io/library/postgres:18

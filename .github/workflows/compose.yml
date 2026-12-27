@@ -75,6 +75,23 @@ jobs:
               --request POST "http://localhost:$port/api/auth/guest/refresh"
           done
 
+      - name: Test calls between the backends
+        run: |
+          token=$(curl --fail --silent --show-error --request POST \
+            http://localhost:7012/api/auth/guest/refresh | jq --exit-status --raw-output .backstageIdentity.token)
+          get() {
+            echo "GET $1"
+            # Retries, because the catalog loads the examples in the background
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 15 --retry-delay 2 --retry-all-errors \
+              --header "Authorization: Bearer $token" "$1"
+          }
+          # The catalog and notifications backends accept a token of the auth backend
+          get http://localhost:7008/api/catalog/entities/by-name/template/default/example-nodejs-template
+          get http://localhost:7011/api/notifications/notifications
+          # The scaffolder backend loads the template from the catalog backend
+          get http://localhost:7009/api/scaffolder/v2/templates/default/template/example-nodejs-template/parameter-schema
+
       - name: Test that every app has its own databases
         run: |
           for prefix in full auth catalog scaffolder search notifications; do
