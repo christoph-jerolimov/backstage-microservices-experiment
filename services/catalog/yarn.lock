@@ -2782,6 +2782,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@backstage/plugin-catalog-backend-module-scaffolder-entity-model@npm:^0.2.27":
+  version: 0.2.27
+  resolution: "@backstage/plugin-catalog-backend-module-scaffolder-entity-model@npm:0.2.27"
+  dependencies:
+    "@backstage/backend-plugin-api": "npm:^1.12.1"
+    "@backstage/catalog-model": "npm:^1.10.4"
+    "@backstage/plugin-catalog-common": "npm:^1.2.3"
+    "@backstage/plugin-catalog-node": "npm:^4.0.0"
+    "@backstage/plugin-scaffolder-common": "npm:^2.4.1"
+  checksum: 10c0/e23d7bed9afa94f6d640b1a0a69bda7e142e36fab5bbb5d44dddbc300dbaa0c62fde4839d2656a58b79f6848a9bed3839db5f72b714062fd7ac0924c53e72955
+  languageName: node
+  linkType: hard
+
 "@backstage/plugin-catalog-backend@npm:^4.1.0":
   version: 4.1.0
   resolution: "@backstage/plugin-catalog-backend@npm:4.1.0"
@@ -12977,6 +12990,7 @@ __metadata:
     "@backstage/plugin-auth-node": "npm:^0.8.0"
     "@backstage/plugin-catalog-backend": "npm:^4.1.0"
     "@backstage/plugin-catalog-backend-module-logs": "npm:^0.1.29"
+    "@backstage/plugin-catalog-backend-module-scaffolder-entity-model": "npm:^0.2.27"
     "@backstage/plugin-kubernetes-backend": "npm:^0.22.0"
     "@backstage/plugin-mcp-actions-backend": "npm:^0.2.5"
     "@backstage/plugin-permission-backend": "npm:^0.7.19"

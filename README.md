@@ -37,8 +37,28 @@ After changing an app, run its `yarn build:backend` and then
 
 Sign in to Adminer with the system `PostgreSQL`, the server `postgres`, the user
 `backstage` and the password `backstage-secret`. Leave the database empty to see
-all of them; every plugin of every app has its own, for example
+all of them; every plugin that stores data has its own per app, for example
 `catalog_plugin_catalog`.
+
+### How the apps find each other
+
+`discovery.endpoints` in the `app-config.production.yaml` of every app points to
+the app that runs the shared plugin:
+
+| Plugin                     | App           |
+| -------------------------- | ------------- |
+| `auth`                     | auth          |
+| `catalog`                  | catalog       |
+| `scaffolder`               | scaffolder    |
+| `notifications`, `signals` | notifications |
+
+This also applies to `full-backstage-app`: its own versions of these plugins are
+running, but aren't used. All other plugins are used from the same app.
+
+The apps sign and verify service tokens with a shared key pair, which is created
+in `data/keys` on the first start.
+
+### Configuration
 
 If `GITHUB_TOKEN` is set on the host, it is passed on to the apps that have a
 GitHub integration.
