@@ -15,10 +15,11 @@ for app in full-backstage-app catalog scaffolder search notifications; do
 done
 ```
 
-Then build the images and start everything:
+Then build the images and start everything with
+[podman-compose](https://github.com/containers/podman-compose):
 
 ```sh
-podman compose up --build --detach
+podman-compose up --build --detach
 ```
 
 After changing an app, run its `yarn build:backend` and the command above again.
@@ -44,7 +45,7 @@ GitHub integration.
 Stop everything, and with `--volumes` also delete the databases:
 
 ```sh
-podman compose down --volumes
+podman-compose down --volumes
 ```
 
 This setup is for local experiments only: it uses guest sign-in and a hardcoded
