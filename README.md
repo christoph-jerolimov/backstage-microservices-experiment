@@ -1,2 +1,52 @@
 # [Backstage](https://backstage.io/) microservices experiment 🧪
 
+## Run all apps with Podman
+
+[`compose.yaml`](./compose.yaml) starts all apps at the same time, together with
+a shared PostgreSQL server and [Adminer](https://www.adminer.org/) to inspect it.
+
+The images contain a prebuilt backend bundle (which includes the frontend), so
+build the apps on the host first. This requires Node.js 24, the same version as
+in the images:
+
+```sh
+for app in full-backstage-app catalog scaffolder search notifications; do
+  (cd "$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
+done
+```
+
+Then build the images and start everything with
+[podman-compose](https://github.com/containers/podman-compose):
+
+```sh
+podman-compose up --build --detach
+```
+
+After changing an app, run its `yarn build:backend` and the command above again.
+
+| Service            | URL                     | Database prefix         |
+| ------------------ | ----------------------- | ----------------------- |
+| full-backstage-app | <http://localhost:7007> | `full_plugin_`          |
+| catalog            | <http://localhost:7008> | `catalog_plugin_`       |
+| scaffolder         | <http://localhost:7009> | `scaffolder_plugin_`    |
+| search             | <http://localhost:7010> | `search_plugin_`        |
+| notifications      | <http://localhost:7011> | `notifications_plugin_` |
+| Adminer            | <http://localhost:8080> |                         |
+| PostgreSQL         | `localhost:5432`        |                         |
+
+Sign in to Adminer with the system `PostgreSQL`, the server `postgres`, the user
+`backstage` and the password `backstage-secret`. Leave the database empty to see
+all of them; every plugin of every app has its own, for example
+`catalog_plugin_catalog`.
+
+If `GITHUB_TOKEN` is set on the host, it is passed on to the apps that have a
+GitHub integration.
+
+Stop everything, and with `--volumes` also delete the databases:
+
+```sh
+podman-compose down --volumes
+```
+
+This setup is for local experiments only: it uses guest sign-in and a hardcoded
+database password. All ports are only reachable from your own machine.
