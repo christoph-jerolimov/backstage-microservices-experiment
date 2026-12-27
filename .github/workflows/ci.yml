@@ -28,7 +28,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: ${{ matrix.app }}
+        working-directory: services/${{ matrix.app }}
 
     env:
       CI: true
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 24
           cache: yarn
-          cache-dependency-path: ${{ matrix.app }}/yarn.lock
+          cache-dependency-path: services/${{ matrix.app }}/yarn.lock
 
       - name: Install dependencies
         run: yarn install --immutable

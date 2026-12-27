@@ -11,7 +11,7 @@ in the images:
 
 ```sh
 for app in full-backstage-app catalog scaffolder search notifications; do
-  (cd "$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
+  (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
 
@@ -42,10 +42,18 @@ all of them; every plugin of every app has its own, for example
 If `GITHUB_TOKEN` is set on the host, it is passed on to the apps that have a
 GitHub integration.
 
-Stop everything, and with `--volumes` also delete the databases:
+Stop everything:
 
 ```sh
-podman-compose down --volumes
+podman-compose down
+```
+
+The databases are stored in `data/postgres` and survive a restart. To start from
+scratch, stop everything and delete that folder. The files belong to a user inside
+the container, so this needs `podman unshare`:
+
+```sh
+podman unshare rm -rf data/postgres
 ```
 
 This setup is for local experiments only: it uses guest sign-in and a hardcoded

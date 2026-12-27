@@ -1,0 +1,3 @@
+# Runtime data of the containers, see compose.yaml
+/data/*
+!/data/.gitkeep
