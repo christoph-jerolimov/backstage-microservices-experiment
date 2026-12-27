@@ -20,6 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         app:
+          - auth
           - catalog
           - full-backstage-app
           - notifications

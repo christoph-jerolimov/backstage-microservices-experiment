@@ -49,6 +49,21 @@ services:
       # Without a value this is passed through from the host, if it is set there.
       GITHUB_TOKEN:
 
+  auth:
+    <<: *backstage
+    image: localhost/backstage-auth
+    build:
+      context: ./services/auth
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7012:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7012
+      APP_CONFIG_backend_baseUrl: http://localhost:7012
+      APP_CONFIG_backend_database_prefix: auth_plugin_
+      GITHUB_TOKEN:
+
   catalog:
     <<: *backstage
     image: localhost/backstage-catalog

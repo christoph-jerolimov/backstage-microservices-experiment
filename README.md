@@ -10,19 +10,19 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app catalog scaffolder search notifications; do
+for app in full-backstage-app auth catalog scaffolder search notifications; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
 
-Then build the images and start everything with
-[podman-compose](https://github.com/containers/podman-compose):
+Then start everything. This also builds the images if they don't exist yet:
 
 ```sh
-podman-compose up --build --detach
+podman compose up -d
 ```
 
-After changing an app, run its `yarn build:backend` and the command above again.
+After changing an app, run its `yarn build:backend` and then
+`podman compose up -d --build` to rebuild the images.
 
 | Service            | URL                     | Database prefix         |
 | ------------------ | ----------------------- | ----------------------- |
@@ -31,6 +31,7 @@ After changing an app, run its `yarn build:backend` and the command above again.
 | scaffolder         | <http://localhost:7009> | `scaffolder_plugin_`    |
 | search             | <http://localhost:7010> | `search_plugin_`        |
 | notifications      | <http://localhost:7011> | `notifications_plugin_` |
+| auth               | <http://localhost:7012> | `auth_plugin_`          |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
@@ -45,7 +46,7 @@ GitHub integration.
 Stop everything:
 
 ```sh
-podman-compose down
+podman compose down
 ```
 
 The databases are stored in `data/postgres` and survive a restart. To start from
