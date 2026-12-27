@@ -38,6 +38,14 @@ backend:
             publicKeyFile: /keys/public.pem
             privateKeyFile: /keys/private.pem
 
+  # Overrides app-config.yaml to also offer the actions of the catalog app as
+  # template steps, see `discovery` below.
+  actions:
+    pluginSources:
+      - auth
+      - catalog
+      - scaffolder
+
   # config options: https://node-postgres.com/apis/client
   database:
     client: pg

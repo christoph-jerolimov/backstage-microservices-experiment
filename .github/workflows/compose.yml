@@ -91,6 +91,11 @@ jobs:
           get http://localhost:7011/api/notifications/notifications
           # The scaffolder backend loads the template from the catalog backend
           get http://localhost:7009/api/scaffolder/v2/templates/default/template/example-nodejs-template/parameter-schema
+          # A scaffolder step reads an entity from the catalog backend
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+            --data @.github/testdata/scaffolder-dry-run.json \
+            http://localhost:7009/api/scaffolder/v2/dry-run | jq --exit-status '.output.text[0].content == "website"'
 
       - name: Test that every app has its own databases
         run: |
