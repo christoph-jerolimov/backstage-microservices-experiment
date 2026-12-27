@@ -1,0 +1,143 @@
+# Runs all Backstage apps next to each other, sharing one PostgreSQL server.
+#
+# The Containerfiles copy a prebuilt backend bundle, so build the apps on the
+# host first. See README.md for the commands.
+name: backstage-microservices
+
+x-backstage-environment: &backstage-environment
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  POSTGRES_USER: backstage
+  # Not just `backstage`, because Backstage redacts secrets from its logs and
+  # would then also hide its own name there.
+  POSTGRES_PASSWORD: backstage-secret
+  # The images run with NODE_ENV=production, where guest sign-in is off by default.
+  APP_CONFIG_auth_providers_guest_dangerouslyAllowOutsideDevelopment: 'true'
+
+x-backstage: &backstage
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://localhost:7007/.backstage/health/v1/readiness').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 30s
+
+# Every Backstage plugin creates its own database. The per-app
+# `backend.database.prefix` keeps the databases of the apps apart, for example
+# `catalog_plugin_auth` and `search_plugin_auth`.
+services:
+  full-backstage-app:
+    <<: *backstage
+    image: localhost/backstage-full-backstage-app
+    build:
+      context: ./full-backstage-app
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7007:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7007
+      APP_CONFIG_backend_baseUrl: http://localhost:7007
+      APP_CONFIG_backend_database_prefix: full_plugin_
+      # Without a value this is passed through from the host, if it is set there.
+      GITHUB_TOKEN:
+
+  catalog:
+    <<: *backstage
+    image: localhost/backstage-catalog
+    build:
+      context: ./catalog
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7008:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7008
+      APP_CONFIG_backend_baseUrl: http://localhost:7008
+      APP_CONFIG_backend_database_prefix: catalog_plugin_
+      GITHUB_TOKEN:
+
+  scaffolder:
+    <<: *backstage
+    image: localhost/backstage-scaffolder
+    build:
+      context: ./scaffolder
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7009:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7009
+      APP_CONFIG_backend_baseUrl: http://localhost:7009
+      APP_CONFIG_backend_database_prefix: scaffolder_plugin_
+      GITHUB_TOKEN:
+
+  search:
+    <<: *backstage
+    image: localhost/backstage-search
+    build:
+      context: ./search
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7010:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7010
+      APP_CONFIG_backend_baseUrl: http://localhost:7010
+      APP_CONFIG_backend_database_prefix: search_plugin_
+      GITHUB_TOKEN:
+
+  notifications:
+    <<: *backstage
+    image: localhost/backstage-notifications
+    build:
+      context: ./notifications
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7011:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7011
+      APP_CONFIG_backend_baseUrl: http://localhost:7011
+      APP_CONFIG_backend_database_prefix: notifications_plugin_
+
+  postgres:
+    image: docker.io/library/postgres:18
+    # Every plugin of every app has its own connection pool, which adds up to
+    # more than the default limit of 100 connections.
+    command: ['postgres', '-c', 'max_connections=500']
+    ports:
+      - 127.0.0.1:5432:5432
+    environment:
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage-secret
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Checks via TCP, because the temporary server that runs during the
+      # initialization only listens on a unix socket.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'backstage']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Web UI to inspect the databases
+  adminer:
+    image: docker.io/library/adminer:5
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8080:8080
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  postgres-data:
