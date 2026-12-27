@@ -57,7 +57,7 @@ jobs:
 
       - name: Wait until all apps are ready
         run: |
-          for port in 7007 7008 7009 7010 7011; do
+          for port in 7007 7008 7009 7010 7011 7012; do
             echo "Waiting for port $port"
             curl --fail --silent --show-error --output /dev/null \
               --retry 60 --retry-delay 2 --retry-all-errors --retry-max-time 120 \
@@ -66,7 +66,7 @@ jobs:
 
       - name: Test frontend and guest sign-in
         run: |
-          for port in 7007 7008 7009 7010 7011; do
+          for port in 7007 7008 7009 7010 7011 7012; do
             echo "Testing port $port"
             # The page contains the app config, which must use the public port
             curl --fail --silent --show-error "http://localhost:$port/" > index.html
@@ -77,7 +77,7 @@ jobs:
 
       - name: Test that every app has its own databases
         run: |
-          for prefix in full catalog scaffolder search notifications; do
+          for prefix in full auth catalog scaffolder search notifications; do
             count=$(podman-compose exec -T postgres psql --username backstage --tuples-only --no-align \
               --command "select count(*) from pg_database where starts_with(datname, '${prefix}_plugin_')")
             echo "$prefix: $count databases"

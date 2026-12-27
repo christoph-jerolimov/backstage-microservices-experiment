@@ -10,7 +10,7 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app catalog scaffolder search notifications; do
+for app in full-backstage-app auth catalog scaffolder search notifications; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
@@ -31,6 +31,7 @@ After changing an app, run its `yarn build:backend` and then
 | scaffolder         | <http://localhost:7009> | `scaffolder_plugin_`    |
 | search             | <http://localhost:7010> | `search_plugin_`        |
 | notifications      | <http://localhost:7011> | `notifications_plugin_` |
+| auth               | <http://localhost:7012> | `auth_plugin_`          |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
