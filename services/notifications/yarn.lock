@@ -3650,25 +3650,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-user-settings-backend@npm:^0.4.10":
-  version: 0.4.10
-  resolution: "@backstage/plugin-user-settings-backend@npm:0.4.10"
-  dependencies:
-    "@backstage/backend-plugin-api": "npm:^1.12.1"
-    "@backstage/errors": "npm:^1.4.1"
-    "@backstage/plugin-auth-node": "npm:^0.8.0"
-    "@backstage/plugin-signals-node": "npm:^0.2.8"
-    "@backstage/plugin-user-settings-common": "npm:^0.1.1"
-    "@backstage/types": "npm:^1.2.3"
-    express: "npm:^4.22.0"
-    express-promise-router: "npm:^4.1.0"
-    knex: "npm:^3.0.0"
-    p-limit: "npm:^3.1.0"
-    zod: "npm:^3.25.76 || ^4.0.0"
-  checksum: 10c0/18ce1836b49c4acf33f5273d5aa1bb041451b6b31bec09f61ab3717795db3b9fcaa188b4e4ec2f125749dcdd2655f53781cb53b7b1f82348567129aea9fa3058
-  languageName: node
-  linkType: hard
-
 "@backstage/plugin-user-settings-common@npm:^0.1.1":
   version: 0.1.1
   resolution: "@backstage/plugin-user-settings-common@npm:0.1.1"
@@ -12931,7 +12912,6 @@ __metadata:
     "@backstage/plugin-proxy-backend": "npm:^0.6.21"
     "@backstage/plugin-signals-backend": "npm:^0.3.22"
     "@backstage/plugin-techdocs-backend": "npm:^2.5.0"
-    "@backstage/plugin-user-settings-backend": "npm:^0.4.10"
     app: "link:../app"
     better-sqlite3: "npm:^12.0.0"
     node-gyp: "npm:^10.0.0"

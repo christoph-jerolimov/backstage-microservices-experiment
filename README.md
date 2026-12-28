@@ -10,7 +10,7 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app auth catalog scaffolder search notifications; do
+for app in full-backstage-app auth catalog scaffolder search notifications user-settings; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
@@ -32,6 +32,7 @@ After changing an app, run its `yarn build:backend` and then
 | search             | <http://localhost:7010> | `search_plugin_`        |
 | notifications      | <http://localhost:7011> | `notifications_plugin_` |
 | auth               | <http://localhost:7012> | `auth_plugin_`          |
+| user-settings      | <http://localhost:7013> | `user_settings_plugin_` |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
@@ -52,10 +53,11 @@ the app that runs the shared plugin:
 | `scaffolder`               | scaffolder    |
 | `notifications`, `signals` | notifications |
 | `search`                   | search        |
+| `user-settings`            | user-settings |
 
-This also applies to `full-backstage-app`, and to the search of the auth app: their
-own versions of these plugins are running, but aren't used. All other plugins are
-used from the same app.
+All other plugins are used from the same app. `full-backstage-app` has the frontend
+plugins of all apps, but none of the backends above, so it only works together with
+the other apps.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.

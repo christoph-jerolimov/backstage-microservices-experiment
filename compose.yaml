@@ -128,6 +128,20 @@ services:
       APP_CONFIG_backend_baseUrl: http://localhost:7011
       APP_CONFIG_backend_database_prefix: notifications_plugin_
 
+  user-settings:
+    <<: *backstage
+    image: localhost/backstage-user-settings
+    build:
+      context: ./services/user-settings
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7013:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7013
+      APP_CONFIG_backend_baseUrl: http://localhost:7013
+      APP_CONFIG_backend_database_prefix: user_settings_plugin_
+
   # Creates the key pair that all apps use to sign and verify service tokens
   plugin-keys:
     image: docker.io/library/node:24-trixie-slim
