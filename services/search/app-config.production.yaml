@@ -83,3 +83,13 @@ discovery:
 auth:
   providers:
     guest: {}
+
+search:
+  collators:
+    # Index the catalog app every minute instead of every 10 minutes, so that new
+    # entities, or a catalog that starts slower than this app, show up quickly.
+    catalog:
+      schedule:
+        frequency: { minutes: 1 }
+        timeout: { minutes: 1 }
+        initialDelay: { seconds: 3 }

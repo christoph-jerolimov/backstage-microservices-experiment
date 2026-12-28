@@ -96,6 +96,16 @@ jobs:
             --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
             --data @.github/testdata/scaffolder-dry-run.json \
             http://localhost:7009/api/scaffolder/v2/dry-run | jq --exit-status '.output.text[0].content == "website"'
+          # The search backend indexes the entities of the catalog backend every minute
+          search='http://localhost:7010/api/search/query?term=example-website&types%5B0%5D=software-catalog'
+          for attempt in $(seq 45); do
+            count=$(curl --fail --silent --show-error \
+              --header "Authorization: Bearer $token" "$search" | jq '.results | length')
+            if [ "$count" -gt 0 ]; then break; fi
+            sleep 2
+          done
+          echo "Search: $count results"
+          test "$count" -gt 0
 
       - name: Test that every app has its own databases
         run: |
