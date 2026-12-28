@@ -12315,6 +12315,7 @@ __metadata:
     "@backstage/plugin-app-react": "npm:^0.3.1"
     "@backstage/plugin-app-visualizer": "npm:^0.2.11"
     "@backstage/plugin-auth": "npm:^0.1.15"
+    "@backstage/plugin-catalog": "npm:^2.2.0"
     "@backstage/plugin-home": "npm:^0.9.13"
     "@backstage/plugin-home-react": "npm:^0.1.45"
     "@backstage/plugin-kubernetes": "npm:^0.12.26"
