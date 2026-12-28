@@ -51,9 +51,11 @@ the app that runs the shared plugin:
 | `catalog`                  | catalog       |
 | `scaffolder`               | scaffolder    |
 | `notifications`, `signals` | notifications |
+| `search`                   | search        |
 
-This also applies to `full-backstage-app`: its own versions of these plugins are
-running, but aren't used. All other plugins are used from the same app.
+This also applies to `full-backstage-app`, and to the search of the auth app: their
+own versions of these plugins are running, but aren't used. All other plugins are
+used from the same app.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.

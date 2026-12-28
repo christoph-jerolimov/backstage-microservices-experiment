@@ -82,10 +82,9 @@ discovery:
         internal: http://notifications:7007/api/{{pluginId}}
         external: http://localhost:7011/api/{{pluginId}}
       plugins: [notifications, signals]
-    # Only internal, to verify tokens of the search plugin. Frontends with a search
-    # page keep using the search index of their own app.
     - target:
         internal: http://search:7007/api/{{pluginId}}
+        external: http://localhost:7010/api/{{pluginId}}
       plugins: [search]
 
 auth:
