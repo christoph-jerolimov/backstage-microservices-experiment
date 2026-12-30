@@ -11,8 +11,6 @@ x-backstage-environment: &backstage-environment
   # Not just `backstage`, because Backstage redacts secrets from its logs and
   # would then also hide its own name there.
   POSTGRES_PASSWORD: backstage-secret
-  # The images run with NODE_ENV=production, where guest sign-in is off by default.
-  APP_CONFIG_auth_providers_guest_dangerouslyAllowOutsideDevelopment: 'true'
 
 x-backstage: &backstage
   depends_on:
@@ -67,6 +65,8 @@ services:
       APP_CONFIG_app_baseUrl: http://localhost:7012
       APP_CONFIG_backend_baseUrl: http://localhost:7012
       APP_CONFIG_backend_database_prefix: auth_plugin_
+      # The images run with NODE_ENV=production, where guest sign-in is off by default.
+      APP_CONFIG_auth_providers_guest_dangerouslyAllowOutsideDevelopment: 'true'
       GITHUB_TOKEN:
 
   catalog:

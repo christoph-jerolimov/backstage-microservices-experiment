@@ -3338,33 +3338,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-signals-backend@npm:^0.3.22":
-  version: 0.3.22
-  resolution: "@backstage/plugin-signals-backend@npm:0.3.22"
-  dependencies:
-    "@backstage/backend-plugin-api": "npm:^1.12.1"
-    "@backstage/config": "npm:^1.3.12"
-    "@backstage/plugin-events-node": "npm:^0.5.1"
-    "@backstage/plugin-signals-node": "npm:^0.2.8"
-    "@backstage/types": "npm:^1.2.3"
-    express: "npm:^4.22.0"
-    express-promise-router: "npm:^4.1.0"
-    ws: "npm:^8.20.1"
-  checksum: 10c0/f34f3279361852bfe10413fd78ec29340f93864775b81a2343da6ee71249d4f1980e2371acc496d4af42121f6fad81559f712228b57121e02278629f3778ab75
-  languageName: node
-  linkType: hard
-
-"@backstage/plugin-signals-node@npm:^0.2.8":
-  version: 0.2.8
-  resolution: "@backstage/plugin-signals-node@npm:0.2.8"
-  dependencies:
-    "@backstage/backend-plugin-api": "npm:^1.12.1"
-    "@backstage/plugin-events-node": "npm:^0.5.1"
-    "@backstage/types": "npm:^1.2.3"
-  checksum: 10c0/0e21eb2f448dc37308097dc422ddcffacfc92420b66dc44edbd2de409c8f663c00cdf836e3ce3632d2f7d79c6af4210545f57de1a224d5f7329a37f1b3f45ea2
-  languageName: node
-  linkType: hard
-
 "@backstage/plugin-signals-react@npm:^0.0.29":
   version: 0.0.29
   resolution: "@backstage/plugin-signals-react@npm:0.0.29"
@@ -12806,7 +12779,6 @@ __metadata:
     "@backstage/plugin-permission-common": "npm:^0.9.14"
     "@backstage/plugin-permission-node": "npm:^0.11.7"
     "@backstage/plugin-proxy-backend": "npm:^0.6.21"
-    "@backstage/plugin-signals-backend": "npm:^0.3.22"
     "@backstage/plugin-techdocs-backend": "npm:^2.5.0"
     app: "link:../app"
     better-sqlite3: "npm:^12.0.0"
@@ -29918,7 +29890,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^8.18.0, ws@npm:^8.18.2, ws@npm:^8.18.3, ws@npm:^8.20.1":
+"ws@npm:^8.18.0, ws@npm:^8.18.2, ws@npm:^8.18.3":
   version: 8.23.4
   resolution: "ws@npm:8.23.4"
   peerDependencies:
