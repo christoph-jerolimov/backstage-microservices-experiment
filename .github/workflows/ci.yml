@@ -24,6 +24,7 @@ jobs:
           - catalog
           - full-backstage-app
           - notifications
+          - permission
           - scaffolder
           - search
           - user-settings

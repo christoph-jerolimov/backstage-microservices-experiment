@@ -25,8 +25,6 @@
     "@backstage/plugin-auth-node": "^0.8.0",
     "@backstage/plugin-kubernetes-backend": "^0.22.0",
     "@backstage/plugin-mcp-actions-backend": "^0.2.5",
-    "@backstage/plugin-permission-backend": "^0.7.19",
-    "@backstage/plugin-permission-backend-module-allow-all-policy": "^0.2.26",
     "@backstage/plugin-permission-common": "^0.9.14",
     "@backstage/plugin-permission-node": "^0.11.7",
     "@backstage/plugin-proxy-backend": "^0.6.21",
