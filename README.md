@@ -55,9 +55,10 @@ the app that runs the shared plugin:
 | `search`                   | search        |
 | `user-settings`            | user-settings |
 
-All other plugins are used from the same app. `full-backstage-app` has the frontend
-plugins of all apps, but none of the backends above, so it only works together with
-the other apps.
+All other plugins are used from the same app. Every backend above runs only once, so
+the apps only work together, not on their own with `yarn start`.
+`full-backstage-app` has the frontend plugins of all apps, but none of the backends
+above.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.
