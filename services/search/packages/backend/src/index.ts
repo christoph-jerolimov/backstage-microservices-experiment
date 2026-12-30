@@ -19,13 +19,6 @@ backend.add(import('@backstage/plugin-proxy-backend'));
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
 
-// permission plugin
-backend.add(import('@backstage/plugin-permission-backend'));
-// See https://backstage.io/docs/permissions/getting-started for how to create your own permission policy
-backend.add(
-  import('@backstage/plugin-permission-backend-module-allow-all-policy'),
-);
-
 // search plugin
 backend.add(import('@backstage/plugin-search-backend'));
 

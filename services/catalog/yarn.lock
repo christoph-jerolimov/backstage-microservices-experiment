@@ -3248,37 +3248,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage/plugin-permission-backend-module-allow-all-policy@npm:^0.2.26":
-  version: 0.2.26
-  resolution: "@backstage/plugin-permission-backend-module-allow-all-policy@npm:0.2.26"
-  dependencies:
-    "@backstage/backend-plugin-api": "npm:^1.12.1"
-    "@backstage/plugin-auth-node": "npm:^0.8.0"
-    "@backstage/plugin-permission-common": "npm:^0.9.14"
-    "@backstage/plugin-permission-node": "npm:^0.11.7"
-  checksum: 10c0/b9e493bb8680fad2f4e054c7491aa8ef7344eab4e67305b4315a5b733afb743403241810c65c014870a79b58e35bd95a4a69167a72fc878d343cd8a5892dc4bb
-  languageName: node
-  linkType: hard
-
-"@backstage/plugin-permission-backend@npm:^0.7.19":
-  version: 0.7.19
-  resolution: "@backstage/plugin-permission-backend@npm:0.7.19"
-  dependencies:
-    "@backstage/backend-plugin-api": "npm:^1.12.1"
-    "@backstage/config": "npm:^1.3.12"
-    "@backstage/errors": "npm:^1.4.1"
-    "@backstage/plugin-auth-node": "npm:^0.8.0"
-    "@backstage/plugin-permission-common": "npm:^0.9.14"
-    "@backstage/plugin-permission-node": "npm:^0.11.7"
-    dataloader: "npm:^2.0.0"
-    express: "npm:^4.22.0"
-    express-promise-router: "npm:^4.1.0"
-    lodash: "npm:^4.17.21"
-    zod: "npm:^3.25.76 || ^4.0.0"
-  checksum: 10c0/83fb34ea979c8f45a1242e04fa291a1277fd8db010c85ff6e01537fb654383ceaca6c387ba10c45b17371a2de5bf3e15391b194dfab84f78936b2154b0a43da3
-  languageName: node
-  linkType: hard
-
 "@backstage/plugin-permission-common@npm:^0.9.14":
   version: 0.9.14
   resolution: "@backstage/plugin-permission-common@npm:0.9.14"
@@ -12872,8 +12841,6 @@ __metadata:
     "@backstage/plugin-catalog-backend-module-scaffolder-entity-model": "npm:^0.2.27"
     "@backstage/plugin-kubernetes-backend": "npm:^0.22.0"
     "@backstage/plugin-mcp-actions-backend": "npm:^0.2.5"
-    "@backstage/plugin-permission-backend": "npm:^0.7.19"
-    "@backstage/plugin-permission-backend-module-allow-all-policy": "npm:^0.2.26"
     "@backstage/plugin-permission-common": "npm:^0.9.14"
     "@backstage/plugin-permission-node": "npm:^0.11.7"
     "@backstage/plugin-proxy-backend": "npm:^0.6.21"

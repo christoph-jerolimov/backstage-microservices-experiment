@@ -10,7 +10,7 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app auth catalog scaffolder search notifications user-settings; do
+for app in full-backstage-app auth catalog scaffolder search notifications user-settings permission; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
@@ -33,6 +33,7 @@ After changing an app, run its `yarn build:backend` and then
 | notifications      | <http://localhost:7011> | `notifications_plugin_` |
 | auth               | <http://localhost:7012> | `auth_plugin_`          |
 | user-settings      | <http://localhost:7013> | `user_settings_plugin_` |
+| permission         | <http://localhost:7014> | `permission_plugin_`    |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
@@ -54,11 +55,15 @@ the app that runs the shared plugin:
 | `notifications`, `signals` | notifications |
 | `search`                   | search        |
 | `user-settings`            | user-settings |
+| `permission`               | permission    |
 
 All other plugins are used from the same app. Every backend above runs only once, so
 the apps only work together, not on their own with `yarn start`.
 `full-backstage-app` has the frontend plugins of all apps, but none of the backends
 above.
+
+The permission policy for all apps is set in `services/permission/packages/backend`.
+By default, it allows everything.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.
