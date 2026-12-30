@@ -42,9 +42,6 @@ backend.add(
 // kubernetes plugin
 backend.add(import('@backstage/plugin-kubernetes-backend'));
 
-// user settings plugin
-backend.add(import('@backstage/plugin-user-settings-backend'));
-
 // signals plugin
 backend.add(import('@backstage/plugin-signals-backend'));
 

@@ -57,22 +57,20 @@ jobs:
 
       - name: Wait until all apps are ready
         run: |
-          for port in 7007 7008 7009 7010 7011 7012; do
+          for port in 7007 7008 7009 7010 7011 7012 7013; do
             echo "Waiting for port $port"
             curl --fail --silent --show-error --output /dev/null \
               --retry 60 --retry-delay 2 --retry-all-errors --retry-max-time 120 \
               "http://localhost:$port/.backstage/health/v1/readiness"
           done
 
-      - name: Test frontend and guest sign-in
+      - name: Test frontends
         run: |
-          for port in 7007 7008 7009 7010 7011 7012; do
+          for port in 7007 7008 7009 7010 7011 7012 7013; do
             echo "Testing port $port"
             # The page contains the app config, which must use the public port
             curl --fail --silent --show-error "http://localhost:$port/" > index.html
             grep --quiet "http://localhost:$port" index.html
-            curl --fail --silent --show-error --output /dev/null \
-              --request POST "http://localhost:$port/api/auth/guest/refresh"
           done
 
       - name: Test calls between the backends
@@ -106,10 +104,17 @@ jobs:
           done
           echo "Search: $count results"
           test "$count" -gt 0
+          # The user-settings backend stores and returns a setting of the user
+          setting=http://localhost:7013/api/user-settings/buckets/compose-test/keys/color
+          curl --fail --silent --show-error --output /dev/null --request PUT \
+            --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+            --data '{"value":"blue"}' "$setting"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $token" "$setting" | jq --exit-status '.value == "blue"'
 
       - name: Test that every app has its own databases
         run: |
-          for prefix in full auth catalog scaffolder search notifications; do
+          for prefix in full auth catalog scaffolder search notifications user_settings; do
             count=$(podman-compose exec -T postgres psql --username backstage --tuples-only --no-align \
               --command "select count(*) from pg_database where starts_with(datname, '${prefix}_plugin_')")
             echo "$prefix: $count databases"

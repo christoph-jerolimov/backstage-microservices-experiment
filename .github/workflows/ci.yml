@@ -26,6 +26,7 @@ jobs:
           - notifications
           - scaffolder
           - search
+          - user-settings
 
     defaults:
       run:
