@@ -27,6 +27,7 @@ jobs:
           - permission
           - scaffolder
           - search
+          - techdocs
           - user-settings
 
     defaults:

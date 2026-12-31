@@ -156,6 +156,20 @@ services:
       APP_CONFIG_backend_baseUrl: http://localhost:7014
       APP_CONFIG_backend_database_prefix: permission_plugin_
 
+  techdocs:
+    <<: *backstage
+    image: localhost/backstage-techdocs
+    build:
+      context: ./services/techdocs
+      dockerfile: packages/backend/Containerfile
+    ports:
+      - 127.0.0.1:7015:7007
+    environment:
+      <<: *backstage-environment
+      APP_CONFIG_app_baseUrl: http://localhost:7015
+      APP_CONFIG_backend_baseUrl: http://localhost:7015
+      APP_CONFIG_backend_database_prefix: techdocs_plugin_
+
   # Creates the key pair that all apps use to sign and verify service tokens
   plugin-keys:
     image: docker.io/library/node:24-trixie-slim
