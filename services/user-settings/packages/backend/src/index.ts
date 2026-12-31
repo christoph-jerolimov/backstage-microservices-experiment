@@ -18,7 +18,4 @@ backend.add(import('@backstage/plugin-app-backend'));
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));
 
-// mcp actions plugin
-backend.add(import('@backstage/plugin-mcp-actions-backend'));
-
 backend.start();

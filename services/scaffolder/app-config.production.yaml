@@ -27,6 +27,7 @@ backend:
       - http://localhost:7015 # techdocs
       - http://localhost:7016 # kubernetes
       - http://localhost:7017 # proxy
+      - http://localhost:7018 # mcp-actions
   csp:
     # `ws:` is needed for the signals of the notifications backend
     connect-src: ["'self'", 'http:', 'https:', 'ws:', 'wss:']
@@ -111,6 +112,10 @@ discovery:
         internal: http://proxy:7007/api/{{pluginId}}
         external: http://localhost:7017/api/{{pluginId}}
       plugins: [proxy]
+    - target:
+        internal: http://mcp-actions:7007/api/{{pluginId}}
+        external: http://localhost:7018/api/{{pluginId}}
+      plugins: [mcp-actions]
 
 auth:
   providers:

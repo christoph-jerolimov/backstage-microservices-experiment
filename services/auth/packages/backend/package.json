@@ -23,7 +23,6 @@
     "@backstage/plugin-auth-backend-module-github-provider": "^0.5.10",
     "@backstage/plugin-auth-backend-module-guest-provider": "^0.2.26",
     "@backstage/plugin-auth-node": "^0.8.0",
-    "@backstage/plugin-mcp-actions-backend": "^0.2.5",
     "@backstage/plugin-permission-common": "^0.9.14",
     "@backstage/plugin-permission-node": "^0.11.7",
     "app": "link:../app",

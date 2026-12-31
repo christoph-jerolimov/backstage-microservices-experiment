@@ -18,7 +18,4 @@ backend.add(import('@backstage/plugin-app-backend'));
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
 
-// mcp actions plugin
-backend.add(import('@backstage/plugin-mcp-actions-backend'));
-
 backend.start();

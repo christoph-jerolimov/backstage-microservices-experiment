@@ -10,7 +10,7 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app auth catalog scaffolder search notifications user-settings permission techdocs kubernetes proxy; do
+for app in full-backstage-app auth catalog scaffolder search notifications user-settings permission techdocs kubernetes proxy mcp-actions; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
@@ -37,6 +37,7 @@ After changing an app, run its `yarn build:backend` and then
 | techdocs           | <http://localhost:7015> | `techdocs_plugin_`      |
 | kubernetes         | <http://localhost:7016> | `kubernetes_plugin_`    |
 | proxy              | <http://localhost:7017> | `proxy_plugin_`         |
+| mcp-actions        | <http://localhost:7018> | `mcp_actions_plugin_`   |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
@@ -62,9 +63,10 @@ the app that runs the shared plugin:
 | `techdocs`                 | techdocs      |
 | `kubernetes`               | kubernetes    |
 | `proxy`                    | proxy         |
+| `mcp-actions`              | mcp-actions   |
 
-All other plugins are used from the same app. Every backend above runs only once, so
-the apps only work together, not on their own with `yarn start`.
+Only the `app` backend, which serves the frontend, runs in every app. Every backend above
+runs only once, so the apps only work together, not on their own with `yarn start`.
 `full-backstage-app` has the frontend plugins of all apps, but none of the backends
 above.
 
@@ -76,6 +78,10 @@ The image of the techdocs app contains `mkdocs` to generate the documentation.
 Clusters for all apps are configured in `services/kubernetes/app-config.yaml`.
 
 Proxy endpoints for all apps are configured in `services/proxy/app-config.yaml`.
+
+MCP clients connect to <http://localhost:7018/api/mcp-actions/v1> and need the token of a
+Backstage user. The plugins whose actions they can use are listed in `backend.actions` in
+`services/mcp-actions/app-config.yaml`.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.

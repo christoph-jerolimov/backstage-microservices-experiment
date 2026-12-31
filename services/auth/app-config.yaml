@@ -113,10 +113,6 @@ backend:
   # The production database configuration is stored in app-config.production.yaml
   database:
     client: embedded-postgres
-  # see https://backstage.io/docs/ai/mcp-actions#actions-configuration for more details
-  actions:
-    pluginSources:
-      - auth
 
 integrations:
   github:
@@ -136,6 +132,7 @@ auth:
     guest: {}
   # see https://backstage.io/docs/ai/mcp-actions#client-id-metadata-documents
   # to learn more about client id metadata documents
+  # The mcp-actions app needs the same settings
   clientIdMetadataDocuments:
     enabled: false
     # Optional: restrict which `client_id` URLs are allowed (defaults to ['*'])
@@ -151,8 +148,3 @@ auth:
 permission:
   # setting this to `false` will disable permissions
   enabled: true
-
-# see https://backstage.io/docs/ai/mcp-actions for more details
-mcpActions:
-  name: 'My Company Backstage' # defaults to "backstage"
-  description: 'Tools for authentication and exploring your developer portal' # optional
