@@ -1,0 +1,114 @@
+app:
+  # Should be the same as backend.baseUrl when using the `app-backend` plugin.
+  baseUrl: http://localhost:7007
+
+backend:
+  # Note that the baseUrl should be the URL that the browser and other clients
+  # should use when communicating with the backend, i.e. it needs to be
+  # reachable not just from within the backend host, but from all of your
+  # callers. When its value is "http://localhost:7007", it's strictly private
+  # and can't be reached by others.
+  baseUrl: http://localhost:7007
+  # The listener can also be expressed as a single <host>:<port> string. In this case we bind to
+  # all interfaces, the most permissive setting. The right value depends on your specific deployment.
+  listen: ':7007'
+
+  # The frontends call the backends of the other apps, see `discovery` below.
+  cors:
+    origin:
+      - http://localhost:7007 # full-backstage-app
+      - http://localhost:7008 # catalog
+      - http://localhost:7009 # scaffolder
+      - http://localhost:7010 # search
+      - http://localhost:7011 # notifications
+      - http://localhost:7012 # auth
+      - http://localhost:7013 # user-settings
+      - http://localhost:7014 # permission
+      - http://localhost:7015 # techdocs
+      - http://localhost:7016 # kubernetes
+      - http://localhost:7017 # proxy
+      - http://localhost:7018 # mcp-actions
+  csp:
+    # `ws:` is needed for the signals of the notifications backend
+    connect-src: ["'self'", 'http:', 'https:', 'ws:', 'wss:']
+
+  # Plugins with the same id run in more than one app. They share one key pair, so
+  # that a backend can verify service tokens no matter which app issued them.
+  # The `plugin-keys` service in compose.yaml creates these files.
+  auth:
+    pluginKeyStore:
+      type: static
+      static:
+        keys:
+          - keyId: shared-plugin-key
+            publicKeyFile: /keys/public.pem
+            privateKeyFile: /keys/private.pem
+
+  # config options: https://node-postgres.com/apis/client
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      # https://node-postgres.com/features/ssl
+      # you can set the sslmode configuration option via the `PGSSLMODE` environment variable
+      # see https://www.postgresql.org/docs/current/libpq-ssl.html Table 33.1. SSL Mode Descriptions (e.g. require)
+      # ssl:
+      #   ca: # if you have a CA file and want to verify it you can uncomment this section
+      #     $file: <file-path>/ca/server.crt
+
+# Where to find plugins that run in another app. Plugins that are not listed here
+# are expected in the same backend. Backends use the internal URLs (the service
+# names in compose.yaml), browsers use the external URLs.
+discovery:
+  endpoints:
+    - target:
+        internal: http://auth:7007/api/{{pluginId}}
+        external: http://localhost:7012/api/{{pluginId}}
+      plugins: [auth]
+    - target:
+        internal: http://catalog:7007/api/{{pluginId}}
+        external: http://localhost:7008/api/{{pluginId}}
+      plugins: [catalog]
+    - target:
+        internal: http://scaffolder:7007/api/{{pluginId}}
+        external: http://localhost:7009/api/{{pluginId}}
+      plugins: [scaffolder]
+    - target:
+        internal: http://notifications:7007/api/{{pluginId}}
+        external: http://localhost:7011/api/{{pluginId}}
+      plugins: [notifications, signals]
+    - target:
+        internal: http://search:7007/api/{{pluginId}}
+        external: http://localhost:7010/api/{{pluginId}}
+      plugins: [search]
+    - target:
+        internal: http://user-settings:7007/api/{{pluginId}}
+        external: http://localhost:7013/api/{{pluginId}}
+      plugins: [user-settings]
+    - target:
+        internal: http://permission:7007/api/{{pluginId}}
+        external: http://localhost:7014/api/{{pluginId}}
+      plugins: [permission]
+    - target:
+        internal: http://techdocs:7007/api/{{pluginId}}
+        external: http://localhost:7015/api/{{pluginId}}
+      plugins: [techdocs]
+    - target:
+        internal: http://kubernetes:7007/api/{{pluginId}}
+        external: http://localhost:7016/api/{{pluginId}}
+      plugins: [kubernetes]
+    - target:
+        internal: http://proxy:7007/api/{{pluginId}}
+        external: http://localhost:7017/api/{{pluginId}}
+      plugins: [proxy]
+    - target:
+        internal: http://mcp-actions:7007/api/{{pluginId}}
+        external: http://localhost:7018/api/{{pluginId}}
+      plugins: [mcp-actions]
+
+auth:
+  providers:
+    guest: {}

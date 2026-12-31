@@ -59,7 +59,7 @@ jobs:
 
       - name: Wait until all apps are ready
         run: |
-          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017; do
+          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017 7018; do
             echo "Waiting for port $port"
             curl --fail --silent --show-error --output /dev/null \
               --retry 60 --retry-delay 2 --retry-all-errors --retry-max-time 120 \
@@ -68,7 +68,7 @@ jobs:
 
       - name: Test frontends
         run: |
-          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017; do
+          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017 7018; do
             echo "Testing port $port"
             # The page contains the app config, which must use the public port
             curl --fail --silent --show-error "http://localhost:$port/" > index.html
@@ -125,10 +125,22 @@ jobs:
           get http://localhost:7016/api/kubernetes/.backstage/auth/v1/jwks.json
           # The proxy backend is available, but has no endpoints configured
           get http://localhost:7017/api/proxy/.backstage/auth/v1/jwks.json
+          # The mcp-actions backend offers the actions of the other backends as tools
+          mcp() {
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+              --header 'Accept: application/json, text/event-stream' \
+              --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}" \
+              http://localhost:7018/api/mcp-actions/v1 | sed -n 's/^data: //p'
+          }
+          mcp tools/list '{}' | jq --exit-status \
+            '[.result.tools[].name | split(".")[0]] | unique == ["auth", "catalog", "scaffolder"]'
+          mcp tools/call '{"name":"catalog.get-catalog-entity","arguments":{"name":"example-website"}}' |
+            jq --exit-status '.result.isError != true and (.result.content[0].text | contains("example-website"))'
 
       - name: Test that every app has its own databases
         run: |
-          for prefix in full auth catalog scaffolder search notifications user_settings permission techdocs kubernetes proxy; do
+          for prefix in full auth catalog scaffolder search notifications user_settings permission techdocs kubernetes proxy mcp_actions; do
             count=$(podman-compose exec -T postgres psql --username backstage --tuples-only --no-align \
               --command "select count(*) from pg_database where starts_with(datname, '${prefix}_plugin_')")
             echo "$prefix: $count databases"

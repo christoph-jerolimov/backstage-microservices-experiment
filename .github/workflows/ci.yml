@@ -24,6 +24,7 @@ jobs:
           - catalog
           - full-backstage-app
           - kubernetes
+          - mcp-actions
           - notifications
           - permission
           - proxy

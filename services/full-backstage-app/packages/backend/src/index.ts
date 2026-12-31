@@ -15,7 +15,4 @@ const backend = createBackend();
 
 backend.add(import('@backstage/plugin-app-backend'));
 
-// mcp actions plugin
-backend.add(import('@backstage/plugin-mcp-actions-backend'));
-
 backend.start();
