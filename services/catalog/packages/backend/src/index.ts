@@ -16,9 +16,6 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-app-backend'));
 backend.add(import('@backstage/plugin-proxy-backend'));
 
-// techdocs plugin
-backend.add(import('@backstage/plugin-techdocs-backend'));
-
 // catalog plugin
 backend.add(import('@backstage/plugin-catalog-backend'));
 // recognizes the software templates that the scaffolder app loads from this catalog

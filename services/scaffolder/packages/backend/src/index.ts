@@ -20,9 +20,6 @@ backend.add(import('@backstage/plugin-proxy-backend'));
 backend.add(import('@backstage/plugin-scaffolder-backend'));
 backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 
-// techdocs plugin
-backend.add(import('@backstage/plugin-techdocs-backend'));
-
 // kubernetes plugin
 backend.add(import('@backstage/plugin-kubernetes-backend'));
 

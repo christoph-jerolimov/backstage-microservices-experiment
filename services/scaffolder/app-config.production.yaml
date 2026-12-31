@@ -24,6 +24,7 @@ backend:
       - http://localhost:7012 # auth
       - http://localhost:7013 # user-settings
       - http://localhost:7014 # permission
+      - http://localhost:7015 # techdocs
   csp:
     # `ws:` is needed for the signals of the notifications backend
     connect-src: ["'self'", 'http:', 'https:', 'ws:', 'wss:']
@@ -96,6 +97,10 @@ discovery:
         internal: http://permission:7007/api/{{pluginId}}
         external: http://localhost:7014/api/{{pluginId}}
       plugins: [permission]
+    - target:
+        internal: http://techdocs:7007/api/{{pluginId}}
+        external: http://localhost:7015/api/{{pluginId}}
+      plugins: [techdocs]
 
 auth:
   providers:
