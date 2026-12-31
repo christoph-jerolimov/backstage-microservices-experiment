@@ -23,6 +23,7 @@ jobs:
           - auth
           - catalog
           - full-backstage-app
+          - kubernetes
           - notifications
           - permission
           - scaffolder

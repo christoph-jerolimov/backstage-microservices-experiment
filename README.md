@@ -10,7 +10,7 @@ build the apps on the host first. This requires Node.js 24, the same version as
 in the images:
 
 ```sh
-for app in full-backstage-app auth catalog scaffolder search notifications user-settings permission techdocs; do
+for app in full-backstage-app auth catalog scaffolder search notifications user-settings permission techdocs kubernetes; do
   (cd "services/$app" && yarn install --immutable && yarn tsc && yarn build:backend) || break
 done
 ```
@@ -35,6 +35,7 @@ After changing an app, run its `yarn build:backend` and then
 | user-settings      | <http://localhost:7013> | `user_settings_plugin_` |
 | permission         | <http://localhost:7014> | `permission_plugin_`    |
 | techdocs           | <http://localhost:7015> | `techdocs_plugin_`      |
+| kubernetes         | <http://localhost:7016> | `kubernetes_plugin_`    |
 | Adminer            | <http://localhost:8080> |                         |
 | PostgreSQL         | `localhost:5432`        |                         |
 
@@ -58,6 +59,7 @@ the app that runs the shared plugin:
 | `user-settings`            | user-settings |
 | `permission`               | permission    |
 | `techdocs`                 | techdocs      |
+| `kubernetes`               | kubernetes    |
 
 All other plugins are used from the same app. Every backend above runs only once, so
 the apps only work together, not on their own with `yarn start`.
@@ -68,6 +70,8 @@ The permission policy for all apps is set in `services/permission/packages/backe
 By default, it allows everything.
 
 The image of the techdocs app contains `mkdocs` to generate the documentation.
+
+Clusters for all apps are configured in `services/kubernetes/app-config.yaml`.
 
 The apps sign and verify service tokens with a shared key pair, which is created
 in `data/keys` on the first start.
