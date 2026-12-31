@@ -69,3 +69,157 @@ jobs:
 
       - name: Build
         run: yarn build:all
+
+      # Used by the compose job below
+      - name: Upload backend bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ matrix.app }}
+          path: |
+            services/${{ matrix.app }}/packages/backend/dist/bundle.tar.gz
+            services/${{ matrix.app }}/packages/backend/dist/skeleton.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  compose:
+    name: compose
+    # Uses the bundles that the jobs above have built
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install podman-compose
+        run: |
+          pipx install podman-compose==1.6.0
+          podman-compose --version
+
+      - name: Download backend bundles
+        uses: actions/download-artifact@v8
+        with:
+          pattern: bundle-*
+          path: ${{ runner.temp }}/bundles
+
+      - name: Move backend bundles into the apps
+        run: |
+          for app in $(ls services); do
+            mkdir -p "services/$app/packages/backend/dist"
+            mv "$RUNNER_TEMP/bundles/bundle-$app"/*.tar.gz "services/$app/packages/backend/dist/"
+          done
+
+      - name: Build images
+        run: podman-compose build
+
+      - name: Start all services
+        timeout-minutes: 5
+        run: podman-compose up --detach --no-build
+
+      - name: Wait until all apps are ready
+        run: |
+          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017 7018; do
+            echo "Waiting for port $port"
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 60 --retry-delay 2 --retry-all-errors --retry-max-time 120 \
+              "http://localhost:$port/.backstage/health/v1/readiness"
+          done
+
+      - name: Test frontends
+        run: |
+          for port in 7007 7008 7009 7010 7011 7012 7013 7014 7015 7016 7017 7018; do
+            echo "Testing port $port"
+            # The page contains the app config, which must use the public port
+            curl --fail --silent --show-error "http://localhost:$port/" > index.html
+            grep --quiet "http://localhost:$port" index.html
+          done
+
+      - name: Test calls between the backends
+        run: |
+          token=$(curl --fail --silent --show-error --request POST \
+            http://localhost:7012/api/auth/guest/refresh | jq --exit-status --raw-output .backstageIdentity.token)
+          get() {
+            echo "GET $1"
+            # Retries, because the catalog loads the examples in the background
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 15 --retry-delay 2 --retry-all-errors \
+              --header "Authorization: Bearer $token" "$1"
+          }
+          # The catalog and notifications backends accept a token of the auth backend
+          get http://localhost:7008/api/catalog/entities/by-name/template/default/example-nodejs-template
+          get http://localhost:7011/api/notifications/notifications
+          # The scaffolder backend loads the template from the catalog backend
+          get http://localhost:7009/api/scaffolder/v2/templates/default/template/example-nodejs-template/parameter-schema
+          # A scaffolder step reads an entity from the catalog backend
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+            --data @.github/testdata/scaffolder-dry-run.json \
+            http://localhost:7009/api/scaffolder/v2/dry-run | jq --exit-status '.output.text[0].content == "website"'
+          # The search backend indexes the entities of the catalog backend every minute
+          search='http://localhost:7010/api/search/query?term=example-website&types%5B0%5D=software-catalog'
+          for attempt in $(seq 45); do
+            count=$(curl --fail --silent --show-error \
+              --header "Authorization: Bearer $token" "$search" | jq '.results | length')
+            if [ "$count" -gt 0 ]; then break; fi
+            sleep 2
+          done
+          echo "Search: $count results"
+          test "$count" -gt 0
+          # The user-settings backend stores and returns a setting of the user
+          setting=http://localhost:7013/api/user-settings/buckets/compose-test/keys/color
+          curl --fail --silent --show-error --output /dev/null --request PUT \
+            --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+            --data '{"value":"blue"}' "$setting"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $token" "$setting" | jq --exit-status '.value == "blue"'
+          # The permission backend decides for all apps
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+            --data '{"items":[{"id":"test","permission":{"type":"basic","name":"compose.test","attributes":{}}}]}' \
+            http://localhost:7014/api/permission/authorize | jq --exit-status '.items[0].result == "ALLOW"'
+          # The techdocs backend accepts the user, and can generate documentation
+          get http://localhost:7015/api/techdocs/.backstage/auth/v1/cookie
+          podman-compose exec -T techdocs mkdocs --version
+          # The kubernetes backend is available, but has no clusters configured
+          get http://localhost:7016/api/kubernetes/.backstage/auth/v1/jwks.json
+          # The proxy backend is available, but has no endpoints configured
+          get http://localhost:7017/api/proxy/.backstage/auth/v1/jwks.json
+          # The mcp-actions backend offers the actions of the other backends as tools
+          mcp() {
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+              --header 'Accept: application/json, text/event-stream' \
+              --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}" \
+              http://localhost:7018/api/mcp-actions/v1 | sed -n 's/^data: //p'
+          }
+          mcp tools/list '{}' | jq --exit-status \
+            '[.result.tools[].name | split(".")[0]] | unique == ["auth", "catalog", "scaffolder"]'
+          mcp tools/call '{"name":"catalog.get-catalog-entity","arguments":{"name":"example-website"}}' |
+            jq --exit-status '.result.isError != true and (.result.content[0].text | contains("example-website"))'
+
+      - name: Test that every app has its own databases
+        run: |
+          for prefix in full auth catalog scaffolder search notifications user_settings permission techdocs kubernetes proxy mcp_actions; do
+            count=$(podman-compose exec -T postgres psql --username backstage --tuples-only --no-align \
+              --command "select count(*) from pg_database where starts_with(datname, '${prefix}_plugin_')")
+            echo "$prefix: $count databases"
+            test "$count" -gt 0
+          done
+
+      - name: Test Adminer
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/
+
+      - name: Show containers and logs
+        if: failure()
+        run: |
+          podman ps --all
+          podman-compose logs --tail 200
+
+      - name: Stop all services
+        if: always()
+        run: podman-compose down
