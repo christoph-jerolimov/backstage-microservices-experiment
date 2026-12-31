@@ -14,7 +14,6 @@ const backend = createBackend();
 // in app-config.production.yaml.
 
 backend.add(import('@backstage/plugin-app-backend'));
-backend.add(import('@backstage/plugin-proxy-backend'));
 
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));

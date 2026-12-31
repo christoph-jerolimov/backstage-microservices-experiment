@@ -26,6 +26,7 @@ jobs:
           - kubernetes
           - notifications
           - permission
+          - proxy
           - scaffolder
           - search
           - techdocs
