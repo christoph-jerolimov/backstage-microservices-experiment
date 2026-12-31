@@ -16,9 +16,6 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-app-backend'));
 backend.add(import('@backstage/plugin-proxy-backend'));
 
-// kubernetes plugin
-backend.add(import('@backstage/plugin-kubernetes-backend'));
-
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 

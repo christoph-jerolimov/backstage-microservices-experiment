@@ -19,9 +19,6 @@ backend.add(import('@backstage/plugin-proxy-backend'));
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
 
-// kubernetes plugin
-backend.add(import('@backstage/plugin-kubernetes-backend'));
-
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 

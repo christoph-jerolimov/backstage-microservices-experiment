@@ -25,6 +25,7 @@ backend:
       - http://localhost:7013 # user-settings
       - http://localhost:7014 # permission
       - http://localhost:7015 # techdocs
+      - http://localhost:7016 # kubernetes
   csp:
     # `ws:` is needed for the signals of the notifications backend
     connect-src: ["'self'", 'http:', 'https:', 'ws:', 'wss:']
@@ -101,6 +102,10 @@ discovery:
         internal: http://techdocs:7007/api/{{pluginId}}
         external: http://localhost:7015/api/{{pluginId}}
       plugins: [techdocs]
+    - target:
+        internal: http://kubernetes:7007/api/{{pluginId}}
+        external: http://localhost:7016/api/{{pluginId}}
+      plugins: [kubernetes]
 
 auth:
   providers:
