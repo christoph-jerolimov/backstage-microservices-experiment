@@ -42,13 +42,24 @@ jobs:
 
       - name: Build backend bundles
         run: |
-          for app in services/*/; do
-            echo "::group::$app"
-            (cd "$app" && yarn install --immutable && yarn tsc && yarn build:backend)
+          build() {
+            cd "services/$1"
+            start=$SECONDS
+            status=0
+            (yarn install --immutable && yarn tsc && yarn build:backend) > "$RUNNER_TEMP/$1.log" 2>&1 || status=$?
             # Not needed for the images, and the disk of the runner is small
-            rm -rf "$app/node_modules"
+            rm -rf node_modules
+            # Print one output at a time, so that the apps don't mix
+            exec 9> "$RUNNER_TEMP/output.lock"
+            flock 9
+            echo "::group::$1 ($((SECONDS - start))s, exit code $status)"
+            cat "$RUNNER_TEMP/$1.log"
             echo "::endgroup::"
-          done
+            return $status
+          }
+          export -f build
+          # Builds four apps at a time, the runner has four cores
+          ls services | xargs --max-procs 4 --replace bash -c 'build {}'
 
       - name: Build images
         run: podman-compose build
